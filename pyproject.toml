@@ -107,6 +107,9 @@ ignore = [
   # warning: The following rule may cause conflicts when used with the formatter: `COM812`
   "COM812", # https://docs.astral.sh/ruff/rules/missing-trailing-comma/	Trailing comma missing
 
+  # flake8-copyright
+  "CPY001", # missing-copyright-notice  Missing copyright notice at top of file 	pedantic
+
   # flake8-logging-format (G)
   "G004", # https://docs.astral.sh/ruff/rules/logging-f-string/	Logging statement uses f-string
 
