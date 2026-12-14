@@ -1,15 +1,18 @@
+from __future__ import annotations
+
 import argparse
 import tomllib
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from based_utils.cli import LogLevel, parse_key_value_pair, try_parse_key_value_pair
 from chili import decode
 from gaffe import raises
 
-from .runner import Task  # noqa: TC001
+if TYPE_CHECKING:
+    from .runner import Task
 
 
 class ParseConfigError(Exception):
