@@ -5,14 +5,13 @@ import tomllib
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, ClassVar
+from typing import ClassVar
 
 from based_utils.cli import LogLevel, parse_key_value_pair, try_parse_key_value_pair
 from chili import decode
 from gaffe import raises
 
-if TYPE_CHECKING:
-    from .runner import Task
+from .runner import Task  # noqa: TC001
 
 
 class ParseConfigError(Exception):
