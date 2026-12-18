@@ -1,38 +1,43 @@
-name: Publish package to PyPI
+name: Trigger new release
 
 on:
   push:
-    tags: ['v*.*.*']
+    tags:
+      # Publish on version tags, e.g. v0.1.0
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+rc[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+[ab][0-9]+"
 
 jobs:
+  check:
+    name: Run code checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: githuib/actions/python/uv/run-code-checks@master
+
   build:
-    name: Build project into distributable package
-    uses: githuib/based-utils/.github/workflows/py__build-uv-project.yml@master
+    name: Build package
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: githuib/actions/python/uv/build-package@master
 
   publish:
     name: Publish package to PyPI
     needs: build
     runs-on: ubuntu-latest
-
     environment:
       name: pypi
-      url: https://pypi.org/p/powerchord
-
     permissions:
-      contents: write  # to create release on github
-      id-token: write # Required for PyPI Trusted Publishing.
-
+      id-token: write  # PyPI Trusted Publishing
     steps:
-      - name: Download package
-        uses: actions/download-artifact@v5
-        with:
-          name: python-package-distributions
-          path: dist/
+      - uses: githuib/actions/python/uv/publish-package@master
 
-      - name: Publish package
-        uses: pypa/gh-action-pypi-publish@release/v1
-
-      - name: Create Release
-        uses: ncipollo/release-action@v1
-        with:
-          artifacts: "dist/*"
+  release:
+    name: Create GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # Creating releases on GitHub
+    steps:
+      - uses: githuib/actions/python/create-gh-release@master
